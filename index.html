@@ -1,0 +1,259 @@
+#!/bin/bash
+
+# 1. יצירת תיקיית הפרויקט ומעבר אליה
+mkdir -p ferrari-site
+cd ferrari-site
+
+# 2. יצירת קובץ ה-HTML כולל עיצוב מתקדם, תמונות ולוגיקת סינון ב-JavaScript
+cat << 'EOF' > index.html
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>פרארי - קטלוג דגמים מלא | יניר רשף</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: #0d0d0d;
+            color: #f5f5f5;
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background: linear-gradient(135deg, #D40000 0%, #8a0000 100%);
+            padding: 30px 20px;
+            text-align: center;
+            border-bottom: 4px solid #FFEB3B;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+        }
+        header h1 {
+            margin: 0;
+            font-size: 2.8em;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+        header p {
+            margin: 8px 0 0;
+            font-size: 1.15em;
+            opacity: 0.95;
+        }
+        /* סרגל כפתורי סינון */
+        .filter-bar {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 25px auto 10px;
+            padding: 0 20px;
+        }
+        .filter-btn {
+            background-color: #1e1e1e;
+            color: #fff;
+            border: 1px solid #444;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: bold;
+            transition: all 0.25s ease;
+        }
+        .filter-btn:hover, .filter-btn.active {
+            background-color: #D40000;
+            border-color: #FFEB3B;
+            color: #fff;
+            transform: scale(1.05);
+        }
+        /* רשת כרטיסי הרכבים */
+        .container {
+            max-width: 1200px;
+            margin: 25px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 30px;
+        }
+        .card {
+            background-color: #1a1a1a;
+            border-radius: 12px;
+            overflow: hidden;
+            border-top: 4px solid #D40000;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.6);
+            transition: transform 0.25s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        .card:hover {
+            transform: translateY(-6px);
+        }
+        .card.hidden {
+            display: none;
+        }
+        .card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-bottom: 2px solid #2b2b2b;
+        }
+        .card-content {
+            padding: 22px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .badge {
+            display: inline-block;
+            background-color: #333;
+            color: #FFEB3B;
+            font-size: 0.78em;
+            padding: 4px 10px;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            width: fit-content;
+            font-weight: bold;
+        }
+        .card h2 {
+            color: #ffffff;
+            margin: 0 0 10px;
+            font-size: 1.5em;
+        }
+        .card p {
+            color: #ccc;
+            font-size: 0.95em;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+        .specs {
+            background-color: #242424;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 0.88em;
+            line-height: 1.7;
+            border-right: 3px solid #FFEB3B;
+        }
+        .specs strong {
+            color: #FFEB3B;
+        }
+        footer {
+            text-align: center;
+            padding: 25px 20px;
+            background-color: #080808;
+            color: #888;
+            margin-top: 50px;
+            border-top: 1px solid #222;
+        }
+        .credit {
+            font-size: 0.85em;
+            color: #aaa;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>FERRARI</h1>
+    <p>המדריך המלא לדגמים, מנועים וביצועים</p>
+</header>
+
+<!-- כפתורי סינון לפי קטגוריה -->
+<div class="filter-bar">
+    <button class="filter-btn active" onclick="filterCars('all', this)">כל הדגמים</button>
+    <button class="filter-btn" onclick="filterCars('hybrid', this)">היברידיות ומנוע מרכזי</button>
+    <button class="filter-btn" onclick="filterCars('v12', this)">מנועי V12 אטמוספריים</button>
+    <button class="filter-btn" onclick="filterCars('gt', this)">גראן טוריסמו ו-SUV</button>
+</div>
+
+<div class="container">
+
+    <!-- דגם 1: SF90 -->
+    <div class="card" data-category="hybrid">
+        <img src="https://wikimedia.org" 
+             onerror="this.src='https://placehold.co'" 
+             alt="Ferrari SF90 Stradale">
+        <div class="card-content">
+            <div>
+                <span class="badge">היברידית / מנוע מרכזי</span>
+                <h2>Ferrari SF90 Stradale</h2>
+                <p>מכונית העל ההיברידית-נטענת הראשונה בייצור סדרתי של פרארי. משלבת הנעה כפולה מתקדמת וטכנולוגיה הלקוחה ישירות מעולם הפורמולה 1.</p>
+            </div>
+            <div class="specs">
+                <strong>תצורת מנוע:</strong> V8 טווין-טורבו (4.0 ליטר) + 3 מנועים חשמליים<br>
+                <strong>הספק משולב:</strong> 1,000 כוחות סוס ב-7,500 סל"ד<br>
+                <strong>מומנט מרבי:</strong> 800 ניוטון-מטר<br>
+                <strong>תיבת הילוכים:</strong> רובוטית כפולת מצמדים (8 הילוכים)<br>
+                <strong>תאוצה (0-100 קמ"ש):</strong> 2.5 שניות | <strong>מהירות מרבית:</strong> 340 קמ"ש
+            </div>
+        </div>
+    </div>
+
+    <!-- דגם 2: 296 GTB -->
+    <div class="card" data-category="hybrid">
+        <img src="https://wikimedia.org" 
+             onerror="this.src='https://placehold.co'" 
+             alt="Ferrari 296 GTB">
+        <div class="card-content">
+            <div>
+                <span class="badge">היברידית / מנוע מרכזי</span>
+                <h2>Ferrari 296 GTB</h2>
+                <p>מכונית ספורט בעלת הנעה אחורית ומנוע מרכזי-אחורי המחזירה את תצורת ה-6 צילינדרים לפרארי עם זווית צילינדרים רחבה של 120 מעלות.</p>
+            </div>
+            <div class="specs">
+                <strong>תצורת מנוע:</strong> V6 טווין-טורבו (3.0 ליטר) + מנוע חשמלי<br>
+                <strong>הספק משולב:</strong> 830 כוחות סוס ב-8,000 סל"ד<br>
+                <strong>מומנט מרבי:</strong> 740 ניוטון-מטר<br>
+                <strong>תיבת הילוכים:</strong> F1 כפולת מצמדים (8 הילוכים)<br>
+                <strong>תאוצה (0-100 קמ"ש):</strong> 2.9 שניות | <strong>מהירות מרבית:</strong> מעל 330 קמ"ש
+            </div>
+        </div>
+    </div>
+
+    <!-- דגם 3: 12Cilindri -->
+    <div class="card" data-category="v12">
+        <img src="https://wikimedia.org" 
+             onerror="this.src='https://placehold.co'" 
+             alt="Ferrari 12Cilindri">
+        <div class="card-content">
+            <div>
+                <span class="badge">מנוע V12 אטמוספרי</span>
+                <h2>Ferrari 12Cilindri</h2>
+                <p>מחווה מודרנית למכוניות ה-GT הקלאסיות של שנות ה-50 וה-60. מצוידת במנוע אטמוספרי טהור ללא מגדשים המגיע ל-9,500 סל"ד מסחררים.</p>
+            </div>
+            <div class="specs">
+                <strong>תצורת מנוע:</strong> V12 אטמוספרי קדמי-מרכזי (6.5 ליטר)<br>
+                <strong>הספק מרבי:</strong> 830 כוחות סוס ב-9,250 סל"ד<br>
+                <strong>מומנט מרבי:</strong> 678 ניוטון-מטר<br>
+                <strong>תיבת הילוכים:</strong> רובוטית כפולת מצמדים (8 הילוכים)<br>
+                <strong>תאוצה (0-100 קמ"ש):</strong> 2.9 שניות | <strong>מהירות מרבית:</strong> מעל 340 קמ"ש
+            </div>
+        </div>
+    </div>
+
+    <!-- דגם 4: Purosangue -->
+    <div class="card" data-category="v12 gt">
+        <img src="https://wikimedia.org" 
+             onerror="this.src='https://placehold.co'" 
+             alt="Ferrari Purosangue">
+        <div class="card-content">
+            <div>
+                <span class="badge">V12 / גראן טוריסמו ו-SUV</span>
+                <h2>Ferrari Purosangue</h2>
+                <p>הרכב הראשון בתולדות המותג בעל 4 דלתות (נפתחות הפוך מאחור) ו-4 מושבים נפרדים, השומר על חלוקת משקל מושלמת וביצועי מסלול.</p>
+            </div>
+            <div class="specs">
+                <strong>תצורת מנוע:</strong> V12 אטמוספרי (6.5 ליטר) הנעה כפולה<br>
+                <strong>הספק מרבי:</strong> 725 כוחות סוס ב-7,750 סל"ד<br>
+                <strong>מומנט מרבי:</strong> 716 ניוטון-מטר<br>
+                <strong>תיבת הילוכים:</strong> כפולת מצמדים אחורית (8 הילוכים)<br>
+                <strong>תאוצה (0-100 קמ"ש):</strong> 3.3 שניות | <strong>מהירות מרבית:</strong> מעל 310 קמ"ש
+            </div>
+        </div>
+    </div>
+
+    <!-- דגם 5: Roma -->
+    <div class="card" data-category="gt">
+        <img src="https://wikimedia.org" 
+             onerror="this.src='https://placehold.co'" 
+             alt="Ferrari Roma">
+        <div class="card-content">
